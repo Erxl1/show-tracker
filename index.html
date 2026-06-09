@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show Tracker - Отслеживание сериалов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --bg-tertiary: #252d4a;
+            --text-primary: #e8ecf1;
+            --text-secondary: #a0afc2;
+            --accent: #6366f1;
+            --accent-bright: #818cf8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #0f1535 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            background: rgba(26, 31, 58, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .tab-btn:hover {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: rgba(99, 102, 241, 0.3);
+            color: var(--accent-bright);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Add Series Form */
+        .form-section {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        input, select {
+            padding: 0.8rem;
+            background: rgba(37, 45, 74, 0.5);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(37, 45, 74, 0.8);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+            color: white;
+            align-self: flex-end;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Table View */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        thead {
+            background: rgba(99, 102, 241, 0.15);
+            border-bottom: 2px solid rgba(99, 102, 241, 0.2);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            color: var(--accent-bright);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding-left: 1rem;
+            padding-right: 1rem;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+            color: var(--text-secondary);
+        }
+
+        tbody tr:hover {
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .poster-cell {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .poster-img {
+            width: 60px;
+            height: 90px;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .series-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .color-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid var(--text-secondary);
+        }
+
+        /* Calendar */
+        .calendar-wrapper {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            overflow: auto;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .calendar-month {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .calendar-nav button {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-nav button:hover {
+            background: rgba(99, 102, 241, 0.3);
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: 600;
+            color: var(--accent-bright);
+            font-size: 0.9rem;
+            padding: 0.5rem;
+        }
+
+        .calendar-days {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0px;
+            max-width: 100%;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border-radius: 0px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.55rem;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: rgba(37, 45, 74, 0.3);
+            min-height: 14px;
+            width: 32px;
+            height: 32px;
+            border: none;
+        }
+
+        .calendar-year-day {
+            padding: 1px;
+        }
+
+        .calendar-day:hover {
+            opacity: 0.9;
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.4;
+        }
+
+        .calendar-day-number {
+            font-weight: 600;
+            z-index: 2;
+            color: var(--text-primary);
+            display: none;
+        }
+
+        .calendar-day.has-series::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.3;
+        }
+
+        .series-indicators {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            justify-content: center;
+            margin-top: 2px;
+            width: 100%;
+        }
+
+        .series-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+        }
+
+        /* Timeline */
+        .timeline-container {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .timeline-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .timeline-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .timeline-zoom {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .zoom-btn {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .zoom-btn:hover {
+            background: rgba(99, 102, 241, 0.3);
+        }
+
+        .timeline-wrapper {
+            overflow-x: auto;
+            padding: 2rem 0;
+            position: relative;
+        }
+
+        .timeline {
+            position: relative;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .timeline-axis {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            display: flex;
+            align-items: flex-end;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.2);
+            padding: 0 1rem;
+        }
+
+        .timeline-mark {
+            position: absolute;
+            bottom: 0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding-bottom: 5px;
+        }
+
+        .timeline-mark-line {
+            position: absolute;
+            bottom: 0;
+            width: 1px;
+            height: 6px;
+            background: rgba(99, 102, 241, 0.3);
+        }
+
+        .timeline-content {
+            position: relative;
+            padding-top: 50px;
+            flex-grow: 1;
+        }
+
+        .timeline-row {
+            position: relative;
+            height: 40px;
+            margin-bottom: 20px;
+            padding-left: 1rem;
+        }
+
+        .timeline-series {
+            position: absolute;
+            height: 100%;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+
+        .timeline-series:hover {
+            transform: scaleY(1.2);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            z-index: 10;
+        }
+
+        .timeline-series-label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 0.5rem;
+        }
+
+        .timeline-tooltip {
+            position: absolute;
+            background: rgba(10, 14, 39, 0.95);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            z-index: 20;
+            pointer-events: none;
+            white-space: nowrap;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Legend */
+        .legend {
+            margin-top: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem;
+            background: rgba(99, 102, 241, 0.08);
+            border-radius: 6px;
+            border: 1px solid rgba(99, 102, 241, 0.15);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .legend-name {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state-text {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Statistics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(129, 140, 248, 0.08));
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-bright);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .tab-btn {
+                width: 100%;
+            }
+
+            .timeline-wrapper {
+                margin-left: -1rem;
+                margin-right: -1rem;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 0.7rem;
+            }
+        }
+
+        /* Color palette for series */
+        .color-0 { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+        .color-1 { background: linear-gradient(135deg, #ec4899, #f43f5e); }
+        .color-2 { background: linear-gradient(135deg, #14b8a6, #06b6d4); }
+        .color-3 { background: linear-gradient(135deg, #f59e0b, #f97316); }
+        .color-4 { background: linear-gradient(135deg, #10b981, #14b8a6); }
+        .color-5 { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+        .color-6 { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+        .color-7 { background: linear-gradient(135deg, #f43f5e, #fb7185); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">🎬 Show Tracker</div>
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-tab="add">➕ Добавить</button>
+                <button class="tab-btn" data-tab="table">📋 Таблица</button>
+                <button class="tab-btn" data-tab="calendar">📅 Календарь</button>
+                <button class="tab-btn" data-tab="timeline">📊 Таймлайн</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Add Series Tab -->
+        <div class="tab-content active" id="add">
+            <div class="form-section">
+                <div class="form-title">➕ Добавить новый сериал</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Название сериала</label>
+                        <input type="text" id="seriesName" placeholder="напр. Breaking Bad">
+                    </div>
+                    <div class="form-group">
+                        <label>URL постера (опционально)</label>
+                        <input type="url" id="posterUrl" placeholder="https://example.com/poster.jpg">
+                    </div>
+                    <div class="form-group">
+                        <label>Дата начала просмотра</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Дата окончания просмотра</label>
+                        <input type="date" id="endDate">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addSeries()">Добавить сериал</button>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-grid" id="statsContainer"></div>
+        </div>
+
+        <!-- Table Tab -->
+        <div class="tab-content" id="table">
+            <div class="form-section">
+                <div class="form-title">📋 Таблица всех сериалов</div>
+                <div class="table-wrapper">
+                    <table id="seriesTable">
+                        <thead>
+                            <tr>
+                                <th>Постер</th>
+                                <th>Название</th>
+                                <th>Начало</th>
+                                <th>Конец</th>
+                                <th>Длительность</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="tableEmpty" class="empty-state" style="display: none;">
+                    <div class="empty-state-icon">📺</div>
+                    <div class="empty-state-text">Нет добавленных сериалов</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Tab -->
+        <div class="tab-content" id="calendar">
+            <div class="calendar-wrapper">
+                <div class="calendar-header">
+                    <div class="calendar-month" id="calendarTitle">Май 2024</div>
+                    <div class="calendar-nav">
+                        <button onclick="previousMonth()">← Назад</button>
+                        <button onclick="goToToday()">Сегодня</button>
+                        <button onclick="nextMonth()">Вперёд →</button>
+                    </div>
+                </div>
+
+                <div class="calendar-days" id="calendarDays"></div>
+            </div>
+        </div>
+
+        <!-- Timeline Tab -->
+        <div class="tab-content" id="timeline">
+            <div class="timeline-container">
+                <div class="timeline-controls">
+                    <div class="timeline-title">📊 Таймлайн просмотра</div>
+                    <div class="timeline-zoom">
+                        <button class="zoom-btn" onclick="zoomTimeline(-1)">🔍 Отдалить</button>
+                        <button class="zoom-btn" onclick="zoomTimeline(1)">🔍 Приблизить</button>
+                        <button class="zoom-btn" onclick="resetTimeline()">↺ Сбросить</button>
+                    </div>
+                </div>
+
+                <div class="timeline-wrapper" id="timelineWrapper">
+                    <div class="timeline" id="timelineContent">
+                        <div class="timeline-axis" id="timelineAxis"></div>
+                        <div class="timeline-content" id="timelineSeriesContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Color palette
+        const colors = [
+            '#6366f1', '#ec4899', '#14b8a6', '#f59e0b',
+            '#10b981', '#8b5cf6', '#06b6d4', '#f43f5e'
+        ];
+
+        let currentMonth = new Date();
+        let series = [];
+        let timelineZoom = 1;
+
+        // Load data from localStorage
+        function loadData() {
+            const stored = localStorage.getItem('showTrackerData');
+            series = stored ? JSON.parse(stored) : [];
+            renderAll();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('showTrackerData', JSON.stringify(series));
+            renderAll();
+        }
+
+        // Add new series
+        function addSeries() {
+            const name = document.getElementById('seriesName').value.trim();
+            const posterUrl = document.getElementById('posterUrl').value.trim();
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            if (!name || !startDate || !endDate) {
+                alert('Пожалуйста, заполните все обязательные поля');
+                return;
+            }
+
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('Дата начала не может быть позже даты окончания');
+                return;
+            }
+
+            series.push({
+                id: Date.now(),
+                name,
+                posterUrl: posterUrl || 'https://via.placeholder.com/40x60?text=N%2FA',
+                startDate,
+                endDate
+            });
+
+            // Clear form
+            document.getElementById('seriesName').value = '';
+            document.getElementById('posterUrl').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+
+            saveData();
+        }
+
+        // Delete series
+        function deleteSeries(id) {
+            if (confirm('Вы уверены?')) {
+                series = series.filter(s => s.id !== id);
+                saveData();
+            }
+        }
+
+        // Format date
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        // Calculate days between dates
+        function daysBetween(start, end) {
+            const d1 = new Date(start);
+            const d2 = new Date(end);
+            return Math.floor((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+        }
+
+        // Render table
+        function renderTable() {
+            const tableBody = document.getElementById('tableBody');
+            const emptyMsg = document.getElementById('tableEmpty');
+
+            if (series.length === 0) {
+                tableBody.innerHTML = '';
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            emptyMsg.style.display = 'none';
+            const sorted = [...series].sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+
+            tableBody.innerHTML = sorted.map((s, idx) => {
+                const days = daysBetween(s.startDate, s.endDate);
+                const colorClass = `color-${idx % 8}`;
+                return `
+                    <tr>
+                        <td>
+                            <div class="poster-cell">
+                                <img src="${s.posterUrl}" alt="${s.name}" class="poster-img" onerror="this.src='https://m.media-amazon.com/images/I/51fWOBx3agL._AC_UF894,1000_QL80_.jpg'">
+                            </div>
+                        </td>
+                        <td><span class="series-name">${s.name}</span></td>
+                        <td>${formatDate(s.startDate)}</td>
+                        <td>${formatDate(s.endDate)}</td>
+                        <td>${days} дней</td>
+                        <td><button class="btn btn-danger" onclick="deleteSeries(${s.id})">✕ Удалить</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Render calendar with yearly view
+        function renderCalendar() {
+            const year = currentMonth.getFullYear();
+            
+            document.getElementById('calendarTitle').textContent = `Год ${year}`;
+
+            const calendarDays = document.getElementById('calendarDays');
+            calendarDays.innerHTML = '';
+            calendarDays.style.gridTemplateColumns = 'repeat(7, 1fr)';
+
+            // Create day headers for weeks
+            const monthNames = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+            
+            // Render all 365/366 days of the year
+            const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+            const daysInYear = isLeapYear ? 366 : 365;
+            
+            for (let dayOfYear = 1; dayOfYear <= daysInYear; dayOfYear++) {
+                const date = new Date(year, 0, dayOfYear);
+                const dateStr = `${year}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day calendar-year-day';
+                
+                const seriesOnDate = series.filter(s =>
+                    dateStr >= s.startDate && dateStr <= s.endDate
+                );
+
+                if (seriesOnDate.length > 0) {
+                    const colorIndex = series.indexOf(seriesOnDate[0]) % 8;
+                    dayEl.style.backgroundColor = colors[colorIndex];
+                    //dayEl.style.border = `1px solid ${colors[colorIndex]}`;
+                    dayEl.style.border = `1px solid wheat`;
+                    dayEl.classList.add('has-series');
+                    
+                    // Добавить tooltip при наведении
+                    const fullDate = formatDate(dateStr);
+                    dayEl.setAttribute('data-date', fullDate);
+                    dayEl.setAttribute('data-series', seriesOnDate.map(s => s.name).join(', '));
+                    
+                    dayEl.addEventListener('mouseenter', (e) => {
+                        const tooltip = document.createElement('div');
+                        tooltip.className = 'timeline-tooltip';
+                        tooltip.style.fontSize = '0.75rem';
+                        tooltip.innerHTML = `
+                            <strong>${dayEl.getAttribute('data-series')}</strong><br>
+                            ${dayEl.getAttribute('data-date')}
+                        `;
+                        document.body.appendChild(tooltip);
+
+                        const rect = dayEl.getBoundingClientRect();
+                        tooltip.style.top = (rect.top - tooltip.offsetHeight - 5) + 'px';
+                        tooltip.style.left = (rect.left + rect.width / 2 - tooltip.offsetWidth / 2) + 'px';
+
+                        dayEl._tooltip = tooltip;
+                    });
+
+                    dayEl.addEventListener('mouseleave', () => {
+                        if (dayEl._tooltip) {
+                            dayEl._tooltip.remove();
+                            delete dayEl._tooltip;
+                        }
+                    });
+                } else {
+                    dayEl.style.backgroundColor = 'rgba(37, 45, 74, 0.3)';
+                    dayEl.style.border = '1px solid rgba(99, 102, 241, 0.1)';
+                }
+                
+                calendarDays.appendChild(dayEl);
+            }
+        }
+
+        // Render timeline with adaptive scaling
+        function renderTimeline() {
+            if (series.length === 0) {
+                document.getElementById('timelineSeriesContainer').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📺</div>
+                        <div class="empty-state-text">Нет добавленных сериалов</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const allDates = [];
+            series.forEach(s => {
+                allDates.push(new Date(s.startDate));
+                allDates.push(new Date(s.endDate));
+            });
+
+            const minDate = new Date(Math.min(...allDates));
+            const maxDate = new Date(Math.max(...allDates));
+
+            const timeSpanMs = maxDate - minDate;
+            const timeSpanDays = Math.ceil(timeSpanMs / (1000 * 60 * 60 * 24));
+            const timeSpanYears = timeSpanDays / 365.25;
+
+            // Determine scale based on time span AND zoom level - DECLARE EARLY
+            let markInterval = 'month';
+            let basePixelsPerUnit = 50; // base pixels per unit without zoom
+
+            // First: determine base interval based on time span
+            if (timeSpanYears > 20) {
+                markInterval = 'year';
+            } else if (timeSpanYears > 5) {
+                markInterval = 'quarter';
+            }
+
+            // Count max series in any single year
+            let maxSeriesInYear = 0;
+            if (markInterval === 'year' || timeSpanYears > 20) {
+                const yearMap = {};
+                series.forEach(s => {
+                    const startYear = new Date(s.startDate).getFullYear();
+                    const endYear = new Date(s.endDate).getFullYear();
+                    for (let y = startYear; y <= endYear; y++) {
+                        if (!yearMap[y]) yearMap[y] = 0;
+                        yearMap[y]++;
+                    }
+                });
+                maxSeriesInYear = Math.max(...Object.values(yearMap), 1);
+            }
+
+            // Now set proper basePixelsPerUnit and markInterval based on all factors
+            if (timeSpanYears > 20) {
+                markInterval = 'year';
+                // Ensure enough space for multiple series in one year
+                // Minimum 50px per row + 20px for each additional series
+                basePixelsPerUnit = Math.max(80, 40 + (maxSeriesInYear * 30));
+            } else if (timeSpanYears > 5) {
+                markInterval = 'quarter';
+                basePixelsPerUnit = 40;
+            } else {
+                markInterval = 'month';
+                basePixelsPerUnit = 50;
+            }
+
+            // Apply zoom to base pixels
+            let pixelsPerUnit = basePixelsPerUnit * timelineZoom;
+
+            // Second pass: if marks are too close (< 30px), switch to larger unit
+            // Keep trying until marks are far enough apart or we run out of larger units
+            let attempts = 0;
+            while (pixelsPerUnit < 30 && attempts < 3) {
+                if (markInterval === 'month') {
+                    markInterval = 'quarter';
+                    basePixelsPerUnit = 40;
+                } else if (markInterval === 'quarter') {
+                    markInterval = 'year';
+                    // Again, ensure enough space for multiple series
+                    basePixelsPerUnit = Math.max(80, 40 + (maxSeriesInYear * 30));
+                } else if (markInterval === 'year') {
+                    // Already at largest unit, keep current basePixelsPerUnit
+                    break;
+                }
+                pixelsPerUnit = basePixelsPerUnit * timelineZoom;
+                attempts++;
+            }
+
+            // Calculate total width
+            let totalWidth = 0;
+            if (markInterval === 'month') {
+                totalWidth = (timeSpanYears * 12) * pixelsPerUnit;
+            } else if (markInterval === 'quarter') {
+                totalWidth = (timeSpanYears * 4) * pixelsPerUnit;
+            } else if (markInterval === 'year') {
+                totalWidth = timeSpanYears * pixelsPerUnit;
+            }
+
+            // Render axis
+            const axis = document.getElementById('timelineAxis');
+            axis.innerHTML = '';
+
+            // Generate marks
+            const marks = [];
+            let currentDate = new Date(minDate);
+
+            if (markInterval === 'month') {
+                while (currentDate <= maxDate) {
+                    marks.push({ date: new Date(currentDate), label: currentDate.toLocaleDateString('ru-RU', { month: 'short', year: '2-digit' }) });
+                    currentDate.setMonth(currentDate.getMonth() + 1);
+                }
+            } else if (markInterval === 'quarter') {
+                currentDate.setMonth(Math.floor(currentDate.getMonth() / 3) * 3);
+                currentDate.setDate(1);
+                while (currentDate <= maxDate) {
+                    const quarter = Math.floor(currentDate.getMonth() / 3) + 1;
+                    marks.push({ date: new Date(currentDate), label: `Q${quarter} ${currentDate.getFullYear()}` });
+                    currentDate.setMonth(currentDate.getMonth() + 3);
+                }
+            } else if (markInterval === 'year') {
+                while (currentDate <= maxDate) {
+                    marks.push({ date: new Date(currentDate), label: currentDate.getFullYear().toString() });
+                    currentDate.setFullYear(currentDate.getFullYear() + 1);
+                }
+            }
+
+            // Render marks on axis
+            marks.forEach(mark => {
+                const dayOffset = (mark.date - minDate) / (1000 * 60 * 60 * 24);
+                let pixelOffset = 0;
+
+                if (markInterval === 'month') {
+                    pixelOffset = (dayOffset / 30.44) * pixelsPerUnit;
+                } else if (markInterval === 'quarter') {
+                    pixelOffset = (dayOffset / 91.31) * pixelsPerUnit;
+                } else if (markInterval === 'year') {
+                    pixelOffset = (dayOffset / 365.25) * pixelsPerUnit;
+                }
+
+                const line = document.createElement('div');
+                line.className = 'timeline-mark-line';
+                line.style.left = pixelOffset + 'px';
+                axis.appendChild(line);
+
+                const label = document.createElement('div');
+                label.className = 'timeline-mark';
+                label.style.left = pixelOffset + 'px';
+                label.textContent = mark.label;
+                axis.appendChild(label);
+            });
+
+            // Render series bars with proper row assignment based on overlap
+            const container = document.getElementById('timelineSeriesContainer');
+            container.innerHTML = '';
+            container.style.minWidth = totalWidth + 'px';
+
+            // Create rows for series, placing them only when they overlap
+            const seriesRows = [];
+
+            series.forEach((s, idx) => {
+                const startD = new Date(s.startDate);
+                const endD = new Date(s.endDate);
+
+                const startDayOffset = (startD - minDate) / (1000 * 60 * 60 * 24);
+                const endDayOffset = (endD - minDate) / (1000 * 60 * 60 * 24);
+                const durationDays = endDayOffset - startDayOffset + 1;
+
+                let startPixelOffset = 0;
+                let widthPixels = 0;
+
+                if (markInterval === 'month') {
+                    startPixelOffset = (startDayOffset / 30.44) * pixelsPerUnit;
+                    widthPixels = (durationDays / 30.44) * pixelsPerUnit;
+                } else if (markInterval === 'quarter') {
+                    startPixelOffset = (startDayOffset / 91.31) * pixelsPerUnit;
+                    widthPixels = (durationDays / 91.31) * pixelsPerUnit;
+                } else if (markInterval === 'year') {
+                    startPixelOffset = (startDayOffset / 365.25) * pixelsPerUnit;
+                    widthPixels = (durationDays / 365.25) * pixelsPerUnit;
+                }
+
+                const seriesData = {
+                    name: s.name,
+                    startDate: s.startDate,
+                    endDate: s.endDate,
+                    startPixel: startPixelOffset,
+                    endPixel: startPixelOffset + widthPixels,
+                    width: Math.max(20, widthPixels),
+                    colorIndex: idx % 8,
+                    durationDays: durationDays,
+                    idx: idx
+                };
+
+                // Find appropriate row (first row where this series doesn't overlap with others)
+                let rowFound = false;
+                for (let rowIdx = 0; rowIdx < seriesRows.length; rowIdx++) {
+                    let canPlaceInRow = true;
+                    for (let otherSeries of seriesRows[rowIdx]) {
+                        // Check if series overlap
+                        if (!(seriesData.endPixel < otherSeries.startPixel || seriesData.startPixel > otherSeries.endPixel)) {
+                            canPlaceInRow = false;
+                            break;
+                        }
+                    }
+                    if (canPlaceInRow) {
+                        seriesRows[rowIdx].push(seriesData);
+                        rowFound = true;
+                        break;
+                    }
+                }
+
+                // If no suitable row found, create new one
+                if (!rowFound) {
+                    seriesRows.push([seriesData]);
+                }
+            });
+
+            // Render all rows with series
+            seriesRows.forEach(row => {
+                const rowEl = document.createElement('div');
+                rowEl.className = 'timeline-row';
+
+                row.forEach(seriesData => {
+                    const bar = document.createElement('div');
+                    bar.className = `timeline-series color-${seriesData.colorIndex}`;
+                    bar.style.left = seriesData.startPixel + 'px';
+                    bar.style.width = seriesData.width + 'px';
+                    bar.style.minWidth = '20px';
+
+                    const label = document.createElement('div');
+                    label.className = 'timeline-series-label';
+                    label.textContent = seriesData.name;
+                    bar.appendChild(label);
+
+                    // Tooltip
+                    bar.addEventListener('mouseenter', (e) => {
+                        const tooltip = document.createElement('div');
+                        tooltip.className = 'timeline-tooltip';
+                        tooltip.innerHTML = `
+                            <strong>${seriesData.name}</strong><br>
+                            ${formatDate(seriesData.startDate)} — ${formatDate(seriesData.endDate)}<br>
+                            ${seriesData.durationDays.toFixed(0)} дней
+                        `;
+                        document.body.appendChild(tooltip);
+
+                        const rect = bar.getBoundingClientRect();
+                        tooltip.style.top = (rect.top - tooltip.offsetHeight - 10) + 'px';
+                        tooltip.style.left = (rect.left + rect.width / 2 - tooltip.offsetWidth / 2) + 'px';
+
+                        bar._tooltip = tooltip;
+                    });
+
+                    bar.addEventListener('mouseleave', () => {
+                        if (bar._tooltip) {
+                            bar._tooltip.remove();
+                            delete bar._tooltip;
+                        }
+                    });
+
+                    rowEl.appendChild(bar);
+                });
+
+                container.appendChild(rowEl);
+            });
+        }
+
+        // Render statistics
+        function renderStats() {
+            const statsContainer = document.getElementById('statsContainer');
+
+            if (series.length === 0) {
+                statsContainer.innerHTML = '';
+                return;
+            }
+
+            const totalDays = series.reduce((sum, s) => sum + daysBetween(s.startDate, s.endDate), 0);
+            const avgDays = Math.round(totalDays / series.length);
+
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${series.length}</div>
+                    <div class="stat-label">Всего сериалов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${totalDays}</div>
+                    <div class="stat-label">Дней просмотра</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${avgDays}</div>
+                    <div class="stat-label">Дней в среднем</div>
+                </div>
+            `;
+        }
+
+        // Render all
+        function renderAll() {
+            renderTable();
+            renderCalendar();
+            renderTimeline();
+            renderStats();
+        }
+
+        // Calendar navigation (yearly)
+        function previousMonth() {
+            currentMonth.setFullYear(currentMonth.getFullYear() - 1);
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentMonth.setFullYear(currentMonth.getFullYear() + 1);
+            renderCalendar();
+        }
+
+        function goToToday() {
+            currentMonth = new Date();
+            renderCalendar();
+        }
+
+        // Timeline zoom
+        function zoomTimeline(direction) {
+            timelineZoom += direction * 0.5;
+            timelineZoom = Math.max(0.5, Math.min(3, timelineZoom));
+            renderTimeline();
+        }
+
+        function resetTimeline() {
+            timelineZoom = 1;
+            renderTimeline();
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                btn.classList.add('active');
+                const tabId = btn.dataset.tab;
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Initialize
+        loadData();
+
+        // Add some sample data on first load
+        if (series.length === 0) {
+            const today = new Date();
+            const sampleData = [
+                {
+                    id: 1,
+                    name: "Breaking Bad",
+                    posterUrl: "https://via.placeholder.com/40x60?text=Breaking%20Bad",
+                    startDate: "2023-01-15",
+                    endDate: "2023-06-30"
+                },
+                {
+                    id: 2,
+                    name: "The Crown",
+                    posterUrl: "https://via.placeholder.com/40x60?text=The%20Crown",
+                    startDate: "2023-03-01",
+                    endDate: "2023-09-15"
+                }
+            ];
+            series = sampleData;
+            saveData();
+        }
+    </script>
+</body>
+</html>
